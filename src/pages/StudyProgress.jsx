@@ -1,12 +1,29 @@
+
 import React from "react";
 import { Card, ProgressBar } from "../components/UI";
 import { ScheduleIcon, ProgressIcon, PomodoroIcon } from "../components/Icons";
 
 export default function StudyProgress({ data }) {
-  const today = new Date().toISOString().slice(0, 10);
-  const todayMin = data.pomodoroSessions.filter(s => s.date === today).reduce((a, s) => a + s.minutes, 0);
-  const weekMin = data.pomodoroSessions.reduce((a, s) => a + s.minutes, 0);
+  // Get today's date using local timezone
+  const currentDate = new Date();
+  const today = [
+    currentDate.getFullYear(),
+    String(currentDate.getMonth() + 1).padStart(2, "0"),
+    String(currentDate.getDate()).padStart(2, "0")
+  ].join("-");
+
+  const todayMin = data.pomodoroSessions
+    .filter(s => s.date === today)
+    .reduce((a, s) => a + s.minutes, 0);
+
+  const weekMin = data.pomodoroSessions
+    .reduce((a, s) => a + s.minutes, 0);
+
   const goal = 12 * 60;
+  const goalPercentage = Math.min(
+    100,
+    Math.round((weekMin / goal) * 100)
+  );
 
   return (
     <div>
@@ -56,7 +73,7 @@ export default function StudyProgress({ data }) {
           <strong>{Math.min(weekMin, goal)}/{goal} min</strong>
         </div>
         <ProgressBar value={weekMin} max={goal} />
-        <p className="muted">{Math.min(100, Math.round((weekMin / goal) * 100))}% of your 12-hour goal</p>
+        <p className="muted">{goalPercentage}% of your 12-hour goal</p>
       </Card>
     </div>
   );
