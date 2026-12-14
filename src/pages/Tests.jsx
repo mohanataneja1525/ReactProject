@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Card, Empty } from "../components/UI";
 import { daysUntil, formatDate } from "../utils/dateUtils";
@@ -20,12 +21,16 @@ export default function Tests({ data, setData }) {
   const addTest = (e) => {
     e.preventDefault();
 
-    if (!form.name || !form.date) {
+    const testName = form.name.trim();
+
+    if (!testName || !form.date) {
       return;
     }
 
     const newTest = {
       ...form,
+      name: testName,
+      subject: form.subject.trim(),
       id: crypto.randomUUID()
     };
 
@@ -69,7 +74,6 @@ export default function Tests({ data, setData }) {
         </div>
       </div>
 
-      {/* Form to add a test */}
       <Card>
         <form className="form-grid" onSubmit={addTest}>
 
@@ -148,7 +152,6 @@ export default function Tests({ data, setData }) {
         </form>
       </Card>
 
-      {/* Upcoming tests section */}
       <Card>
 
         <div className="card-head">
@@ -200,7 +203,6 @@ export default function Tests({ data, setData }) {
 
       </Card>
 
-      {/* Past tests section */}
       <Card>
 
         <div className="card-head">
