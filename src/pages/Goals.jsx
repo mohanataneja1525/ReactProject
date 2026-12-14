@@ -1,21 +1,26 @@
+
 import React, { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { addGoal, toggleGoal, deleteGoal } from "../redux/goalsSlice";
 import { Card, ProgressBar, Empty } from "../components/UI";
 
 export default function Goals() {
-  // 1. Read state from central Redux Toolkit Store
+  // Read state from central Redux Toolkit Store
   const goals = useSelector((state) => state.goals.items);
   const dispatch = useDispatch();
 
-  // 2. Local State for the input field
+  // Local state for the input field
   const [title, setTitle] = useState("");
 
   const handleAdd = (e) => {
     e.preventDefault();
-    if (!title.trim()) return;
+
+    const cleanTitle = title.trim();
+
+    if (!cleanTitle || cleanTitle.length > 100) return;
+
     // Dispatch Redux action
-    dispatch(addGoal(title.trim()));
+    dispatch(addGoal(cleanTitle));
     setTitle("");
   };
 
@@ -28,7 +33,9 @@ export default function Goals() {
   };
 
   const completedCount = goals.filter((g) => g.done).length;
-  const percentage = goals.length ? Math.round((completedCount / goals.length) * 100) : 0;
+  const percentage = goals.length
+    ? Math.round((completedCount / goals.length) * 100)
+    : 0;
 
   return (
     <div>
@@ -50,6 +57,7 @@ export default function Goals() {
               {completedCount}/{goals.length}
             </strong>
           </div>
+
           <ProgressBar value={completedCount} max={goals.length || 1} />
           <p className="muted">{percentage}% completed</p>
         </Card>
@@ -60,8 +68,16 @@ export default function Goals() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Add a weekly goal via Redux..."
+              maxLength={100}
             />
-            <button className="primary-btn">Add to Redux</button>
+
+            <button className="primary-btn" disabled={!title.trim()}>
+              Add to Redux
+            </button>
+
+            <small className="muted">
+              {title.length}/100 characters
+            </small>
           </form>
         </Card>
       </div>
@@ -69,8 +85,11 @@ export default function Goals() {
       <Card>
         <div className="card-head">
           <h3>Weekly Goals List</h3>
-          <span className="badge" style={{ fontSize: "11px" }}>Redux Store</span>
+          <span className="badge" style={{ fontSize: "11px" }}>
+            Redux Store
+          </span>
         </div>
+
         {goals.length ? (
           goals.map((g) => (
             <div className="goal-row" key={g.id}>
@@ -80,9 +99,14 @@ export default function Goals() {
                   checked={g.done}
                   onChange={() => handleToggle(g.id)}
                 />
-                <span className={g.done ? "strike" : ""}>{g.title}</span>
+                <span className={g.done ? "strike" : ""}>
+                  {g.title}
+                </span>
               </label>
-              <button onClick={() => handleRemove(g.id)}>Delete</button>
+
+              <button onClick={() => handleRemove(g.id)}>
+                Delete
+              </button>
             </div>
           ))
         ) : (

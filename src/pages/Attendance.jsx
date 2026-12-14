@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Card, ProgressBar, Empty } from "../components/UI";
 import {
@@ -20,16 +21,24 @@ export default function Attendance({ data, setData }) {
 
     const total = Number(form.total);
     const attended = Number(form.attended);
+    const name = form.name.trim();
 
-    if (!form.name || total <= 0 || attended < 0 || attended > total) {
+    if (
+      !name ||
+      !Number.isInteger(total) ||
+      !Number.isInteger(attended) ||
+      total <= 0 ||
+      attended < 0 ||
+      attended > total
+    ) {
       return;
     }
 
     const newSubject = {
       id: crypto.randomUUID(),
-      name: form.name,
-      total: total,
-      attended: attended
+      name,
+      total,
+      attended
     };
 
     setData((previousData) => ({
@@ -44,15 +53,34 @@ export default function Attendance({ data, setData }) {
     });
   };
 
-  // Update subject details
+  // Update subject details with validation
   const updateSubject = (id, key, value) => {
+    if (value === "") return;
+
+    const newValue = Number(value);
+
+    if (!Number.isInteger(newValue)) return;
+
     setData((previousData) => ({
       ...previousData,
       subjects: previousData.subjects.map((subject) => {
         if (subject.id === id) {
+
+          if (key === "attended") {
+            if (newValue < 0 || newValue > subject.total) {
+              return subject;
+            }
+          }
+
+          if (key === "total") {
+            if (newValue < 1 || newValue < subject.attended) {
+              return subject;
+            }
+          }
+
           return {
             ...subject,
-            [key]: Math.max(0, Number(value))
+            [key]: newValue
           };
         }
 
@@ -106,6 +134,7 @@ export default function Attendance({ data, setData }) {
             <input
               type="number"
               min="1"
+              step="1"
               value={form.total}
               onChange={(e) =>
                 setForm({ ...form, total: e.target.value })
@@ -119,6 +148,7 @@ export default function Attendance({ data, setData }) {
             <input
               type="number"
               min="0"
+              step="1"
               value={form.attended}
               onChange={(e) =>
                 setForm({ ...form, attended: e.target.value })
@@ -128,7 +158,7 @@ export default function Attendance({ data, setData }) {
           </label>
 
           <div className="form-end">
-            <button className="primary-btn">
+            <button className="primary-btn" type="submit">
               Add subject
             </button>
           </div>
@@ -164,7 +194,10 @@ export default function Attendance({ data, setData }) {
                 <div className="card-head">
                   <h3>{subject.name}</h3>
 
-                  <button onClick={() => deleteSubject(subject.id)}>
+                  <button
+                    type="button"
+                    onClick={() => deleteSubject(subject.id)}
+                  >
                     Delete
                   </button>
                 </div>
@@ -210,6 +243,7 @@ export default function Attendance({ data, setData }) {
                       type="number"
                       min="0"
                       max={subject.total}
+                      step="1"
                       value={subject.attended}
                       onChange={(e) =>
                         updateSubject(
@@ -225,7 +259,8 @@ export default function Attendance({ data, setData }) {
                     Total
                     <input
                       type="number"
-                      min={subject.attended || 1}
+                      min={Math.max(1, subject.attended)}
+                      step="1"
                       value={subject.total}
                       onChange={(e) =>
                         updateSubject(
