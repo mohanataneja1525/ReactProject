@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Card, Empty } from "../components/UI";
 import { todayISO } from "../utils/dateUtils";
@@ -11,15 +12,15 @@ const blank = {
 };
 
 export default function Tasks({ data, setData }) {
-  // 1. Controlled Form State (Lectures 19-24 & 55-60)
   const [form, setForm] = useState(blank);
   const [errors, setErrors] = useState({});
   const [editing, setEditing] = useState(null);
   const [successMsg, setSuccessMsg] = useState("");
 
-  // 2. Validation Logic (Lecture 55-60: Validation strategies)
+  // Validation Logic
   const validateField = (name, value) => {
     let error = "";
+
     if (name === "title") {
       if (!value.trim()) {
         error = "Task title is required.";
@@ -35,33 +36,33 @@ export default function Tasks({ data, setData }) {
         error = "Please select a valid date.";
       }
     }
+
     return error;
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
     setForm((prev) => ({ ...prev, [name]: value }));
 
-    // Clear error dynamically as user types
     if (errors[name]) {
       const fieldError = validateField(name, value);
       setErrors((prev) => ({ ...prev, [name]: fieldError }));
     }
   };
 
-  // 3. Form Submission Handler with validation
+  // Form Submission Handler
   const save = (e) => {
     e.preventDefault();
 
-    // Run complete validation check
     const validationErrors = {
       title: validateField("title", form.title),
       subject: validateField("subject", form.subject),
       date: validateField("date", form.date),
     };
 
-    // Filter out empty errors
     const activeErrors = {};
+
     if (validationErrors.title) activeErrors.title = validationErrors.title;
     if (validationErrors.subject) activeErrors.subject = validationErrors.subject;
     if (validationErrors.date) activeErrors.date = validationErrors.date;
@@ -72,30 +73,62 @@ export default function Tasks({ data, setData }) {
       return;
     }
 
+    // Remove unnecessary spaces before saving
+    const cleanedForm = {
+      ...form,
+      title: form.title.trim(),
+      subject: form.subject.trim(),
+    };
+
     // Save to StudyOS state
     setData((d) => ({
       ...d,
       tasks: editing
-        ? d.tasks.map((t) => (t.id === editing ? { ...t, ...form } : t))
-        : [...d.tasks, { ...form, id: crypto.randomUUID ? crypto.randomUUID() : "t_" + Date.now(), done: false }],
+        ? d.tasks.map((t) =>
+            t.id === editing ? { ...t, ...cleanedForm } : t
+          )
+        : [
+            ...d.tasks,
+            {
+              ...cleanedForm,
+              id: crypto.randomUUID
+                ? crypto.randomUUID()
+                : "t_" + Date.now(),
+              done: false,
+            },
+          ],
     }));
 
-    setSuccessMsg(editing ? "Task updated successfully!" : "Task added successfully!");
+    setSuccessMsg(
+      editing
+        ? "Task updated successfully!"
+        : "Task added successfully!"
+    );
+
     setForm(blank);
     setErrors({});
     setEditing(null);
+
     setTimeout(() => setSuccessMsg(""), 2500);
   };
 
+  // Delete task
   const remove = (id) =>
-    setData((d) => ({ ...d, tasks: d.tasks.filter((t) => t.id !== id) }));
+    setData((d) => ({
+      ...d,
+      tasks: d.tasks.filter((t) => t.id !== id),
+    }));
 
+  // Toggle task completion
   const toggle = (id) =>
     setData((d) => ({
       ...d,
-      tasks: d.tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
+      tasks: d.tasks.map((t) =>
+        t.id === id ? { ...t, done: !t.done } : t
+      ),
     }));
 
+  // Edit task
   const edit = (t) => {
     setEditing(t.id);
     setForm({ ...t });
@@ -103,6 +136,7 @@ export default function Tasks({ data, setData }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // Reset or cancel editing
   const cancel = () => {
     setEditing(null);
     setForm(blank);
@@ -140,7 +174,6 @@ export default function Tasks({ data, setData }) {
 
       <Card>
         <form className="form-grid" onSubmit={save} noValidate>
-          {/* Task Title */}
           <label>
             Task title <span style={{ color: "var(--red)" }}>*</span>
             <input
@@ -154,13 +187,19 @@ export default function Tasks({ data, setData }) {
               }}
             />
             {errors.title && (
-              <span style={{ color: "var(--red)", fontSize: "12px", marginTop: "2px", display: "block" }}>
+              <span
+                style={{
+                  color: "var(--red)",
+                  fontSize: "12px",
+                  marginTop: "2px",
+                  display: "block",
+                }}
+              >
                 ⚠️ {errors.title}
               </span>
             )}
           </label>
 
-          {/* Subject */}
           <label>
             Subject <span style={{ color: "var(--red)" }}>*</span>
             <input
@@ -174,13 +213,19 @@ export default function Tasks({ data, setData }) {
               }}
             />
             {errors.subject && (
-              <span style={{ color: "var(--red)", fontSize: "12px", marginTop: "2px", display: "block" }}>
+              <span
+                style={{
+                  color: "var(--red)",
+                  fontSize: "12px",
+                  marginTop: "2px",
+                  display: "block",
+                }}
+              >
                 ⚠️ {errors.subject}
               </span>
             )}
           </label>
 
-          {/* Date */}
           <label>
             Date <span style={{ color: "var(--red)" }}>*</span>
             <input
@@ -194,13 +239,19 @@ export default function Tasks({ data, setData }) {
               }}
             />
             {errors.date && (
-              <span style={{ color: "var(--red)", fontSize: "12px", marginTop: "2px", display: "block" }}>
+              <span
+                style={{
+                  color: "var(--red)",
+                  fontSize: "12px",
+                  marginTop: "2px",
+                  display: "block",
+                }}
+              >
                 ⚠️ {errors.date}
               </span>
             )}
           </label>
 
-          {/* Time */}
           <label>
             Time
             <input
@@ -211,7 +262,6 @@ export default function Tasks({ data, setData }) {
             />
           </label>
 
-          {/* Priority */}
           <label>
             Priority
             <select
@@ -246,6 +296,7 @@ export default function Tasks({ data, setData }) {
           <h3>Task List</h3>
           <span className="muted">{data.tasks.length} total</span>
         </div>
+
         {data.tasks.length ? (
           <div className="table-wrap">
             <table>
@@ -260,6 +311,7 @@ export default function Tasks({ data, setData }) {
                   <th></th>
                 </tr>
               </thead>
+
               <tbody>
                 {data.tasks.map((t) => (
                   <tr key={t.id}>
@@ -270,15 +322,21 @@ export default function Tasks({ data, setData }) {
                         onChange={() => toggle(t.id)}
                       />
                     </td>
-                    <td className={t.done ? "strike" : ""}>{t.title}</td>
+
+                    <td className={t.done ? "strike" : ""}>
+                      {t.title}
+                    </td>
+
                     <td>{t.subject || "—"}</td>
                     <td>{t.date}</td>
                     <td>{t.time || "—"}</td>
+
                     <td>
                       <span className={"badge " + t.priority.toLowerCase()}>
                         {t.priority}
                       </span>
                     </td>
+
                     <td className="actions">
                       <button onClick={() => edit(t)}>Edit</button>
                       <button onClick={() => remove(t.id)}>Delete</button>
